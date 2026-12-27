@@ -317,7 +317,7 @@
                                 <input type="file" id="add-file" accept=".pdf" multiple style="padding: 10px;">
                             </div>
 
-                            <button onclick="uploadBook()" class="submit-btn" style="background: var(--admin-color);">Ανέβασμα & Αποθήκευση</button>
+                            <button id="admin-upload-btn" onclick="uploadBook()" class="submit-btn" style="background: var(--admin-color);">Ανέβασμα & Αποθήκευση</button>
                             <div id="admin-loader" class="loader" style="border-top-color: var(--admin-color);"></div>
                             <div id="admin-msg" class="msg-box"></div>
                         </div>
@@ -710,38 +710,49 @@
         window.doLogout = async () => { await window.supabaseClient.auth.signOut(); location.reload(); };
 
         // ======== ADMIN UPLOAD LOGIC ========
+        // PDF -> backend /admin/upload-book -> private R2 + books.file_key.
+        // (No Supabase Storage / pdf_urls: /search reads file_key only.)
         window.uploadBook = async () => {
-            const title = document.getElementById('add-title').value; const author = document.getElementById('add-author').value; const year = document.getElementById('add-year').value; const isFree = document.getElementById('add-free').value === "true"; const fileInput = document.getElementById('add-file');
-            
+            const title = document.getElementById('add-title').value.trim(); const author = document.getElementById('add-author').value.trim(); const year = document.getElementById('add-year').value; const isFree = document.getElementById('add-free').value === "true"; const fileInput = document.getElementById('add-file');
+            const btn = document.getElementById('admin-upload-btn');
+
             if (!title) { showMsg('admin-msg', "Ο Τίτλος είναι υποχρεωτικός!", "error"); return; }
             if (year && parseInt(year) <= 0) { showMsg('admin-msg', "Η χρονολογία πρέπει να είναι μεγαλύτερη του 0!", "error"); return; }
             if (fileInput.files.length === 0) { showMsg('admin-msg', "Παρακαλώ επιλέξτε τουλάχιστον 1 αρχείο PDF.", "error"); return; }
 
+            btn.disabled = true;
             document.getElementById('admin-loader').style.display = 'block'; showMsg('admin-msg', "Ανέβασμα αρχείων, παρακαλώ περιμένετε...", "info");
 
             try {
-                let uploadedUrls = [];
-                for (let i = 0; i < fileInput.files.length; i++) {
-                    const file = fileInput.files[i]; const safeName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
-                    const { data, error } = await window.supabaseClient.storage.from('books').upload(safeName, file);
-                    if (error) throw error;
-                    const { data: publicUrlData } = window.supabaseClient.storage.from('books').getPublicUrl(safeName);
-                    uploadedUrls.push(publicUrlData.publicUrl);
-                }
+                const { data: { session } } = await window.supabaseClient.auth.getSession();
+                if (!session) throw new Error("Πρέπει να συνδεθείτε ως διαχειριστής.");
 
-                const { error: dbError } = await window.supabaseClient.from('books').insert([{ title: title, author_publisher: author, publication_year: parseInt(year) || null, is_free: isFree, pdf_urls: uploadedUrls }]);
-                if (dbError) throw dbError;
+                const form = new FormData();
+                form.append('title', title);
+                form.append('author_publisher', author);
+                form.append('publication_year', year || '');
+                form.append('is_free', isFree ? 'true' : 'false');
+                for (let i = 0; i < fileInput.files.length; i++) form.append('files', fileInput.files[i]);
 
-                document.getElementById('admin-loader').style.display = 'none'; showMsg('admin-msg', "Το βιβλίο προστέθηκε με επιτυχία!", "success");
-                
+                const response = await fetch(`${window.location.origin}/admin/upload-book`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${session.access_token}` },
+                    body: form
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.detail || data.message || "Αποτυχία ανεβάσματος.");
+
+                showMsg('admin-msg', "Το βιβλίο προστέθηκε με επιτυχία!", "success");
+
                 // Καθαρισμός πεδίων
                 document.getElementById('add-title').value = '';
                 document.getElementById('add-author').value = '';
                 document.getElementById('add-year').value = '';
                 document.getElementById('add-file').value = '';
 
-                loadBooks(); 
-            } catch (err) { console.error(err); document.getElementById('admin-loader').style.display = 'none'; showMsg('admin-msg', "Σφάλμα: " + err.message, "error"); }
+                loadBooks();
+            } catch (err) { console.error(err); showMsg('admin-msg', "Σφάλμα: " + err.message, "error"); }
+            finally { btn.disabled = false; document.getElementById('admin-loader').style.display = 'none'; }
         };
 
         window.onload = async () => {

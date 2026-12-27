@@ -1,7 +1,7 @@
-from fastapi import FastAPI, Depends, Header, HTTPException, Request
+from fastapi import FastAPI, Depends, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse, HTMLResponse, Response, JSONResponse, StreamingResponse
-import hashlib, hmac, html, json, logging, secrets, time
+import hashlib, hmac, html, json, logging, re, secrets, time
 from typing import Optional
 from pydantic import BaseModel
 import psycopg2
@@ -31,6 +31,9 @@ ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 PDF_TOKEN_SECRET = os.environ.get("PDF_TOKEN_SECRET", "") or ADMIN_TOKEN
 PDF_TOKEN_TTL = int(os.environ.get("PDF_TOKEN_TTL_SECONDS", "3600"))
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://kfaodzjcdtmwwxwyzasq.supabase.co")
+# Admin identity is verified server-side from the Supabase JWT (never trusted
+# from the client). Extra admins can live in the public.admins table.
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "sofoklisnyk@gmail.com").strip().lower()
 # Public anon key (same as in index.html); only used to verify user JWTs.
 SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtmYW9kempjZHRtd3d4d3l6YXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczNTUyOTQsImV4cCI6MjA5MjkzMTI5NH0.YhmIdxKx51KgCiYRaSlSlgVhoM8EAM3qdKBHlBnx1s8")
 
@@ -71,22 +74,50 @@ def _r2():
         )
     return _r2_client
 
-def _is_logged_in(authorization: Optional[str]) -> bool:
-    """Server-side check: verify the Supabase JWT. Fail closed (anonymous)."""
+def _auth_email(authorization: Optional[str]) -> Optional[str]:
+    """Verify the Supabase JWT server-side; return its email. Fail closed."""
     if not authorization or not authorization.lower().startswith("bearer "):
-        return False
+        return None
     token = authorization[7:].strip()
     if not token:
-        return False
+        return None
     req = urllib.request.Request(
         f"{SUPABASE_URL}/auth/v1/user",
         headers={"apikey": SUPABASE_ANON_KEY, "Authorization": f"Bearer {token}"},
     )
     try:
         with urllib.request.urlopen(req, timeout=5) as resp:
-            return resp.status == 200
+            if resp.status != 200:
+                return None
+            user = json.loads(resp.read().decode("utf-8"))
+        email = str(user.get("email") or "").strip().lower()
+        return email or None
     except Exception:
+        return None
+
+def _is_logged_in(authorization: Optional[str]) -> bool:
+    return _auth_email(authorization) is not None
+
+def _is_admin_email(email: Optional[str]) -> bool:
+    if not email:
         return False
+    if ADMIN_EMAIL and email == ADMIN_EMAIL:
+        return True
+    # Additional admins from public.admins; any DB problem fails closed.
+    conn = None
+    try:
+        conn = _conn()
+        cursor = conn.cursor()
+        cursor.execute("SELECT 1 FROM admins WHERE lower(email) = %s LIMIT 1", (email,))
+        found = cursor.fetchone() is not None
+        cursor.close()
+        return found
+    except Exception:
+        logger.exception("admin lookup failed")
+        return False
+    finally:
+        if conn is not None:
+            conn.close()
 
 def _pdf_signature(filename: str, exp: int) -> str:
     return hmac.new(
@@ -261,6 +292,137 @@ def serve_pdf(filename: str, request: Request, exp: int = 0, sig: str = "", down
             upstream.close()
     return StreamingResponse(stream(), status_code=status,
                              media_type="application/pdf", headers=resp_headers)
+
+# ======== ADMIN UPLOAD: PDF -> private R2, books.file_key ========
+MAX_UPLOAD_FILES = 10
+MAX_UPLOAD_BYTES = 300 * 1024 * 1024  # per PDF
+
+def _safe_pdf_key(filename: str) -> str:
+    """Keep the (Greek) file name, but make it safe as an R2 key and as one
+    entry of the comma-separated books.file_key column."""
+    name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1].strip()
+    name = re.sub(r"[\x00-\x1f\x7f]", "", name)
+    # ', ' is the file_key separator and '/' breaks /pdf/{filename}.
+    name = name.replace(",", " ").replace("/", " ")
+    name = re.sub(r"\s+", " ", name).strip(" .")
+    if not name.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Μόνο αρχεία PDF.")
+    stem = name[:-4].strip(" .")
+    if not stem:
+        raise HTTPException(status_code=400, detail="Μη έγκυρο όνομα αρχείου PDF.")
+    return f"{stem[:180]}.pdf"
+
+def _unique_r2_key(client, key: str, used: set) -> str:
+    stem, dot, ext = key.rpartition(".")
+    candidate, n = key, 2
+    while True:
+        if candidate not in used:
+            try:
+                client.head_object(Bucket=R2_BUCKET, Key=candidate)
+            except Exception as e:
+                code = str(getattr(e, "response", {}).get("Error", {}).get("Code", ""))
+                if code in ("404", "NoSuchKey", "NotFound"):
+                    used.add(candidate)
+                    return candidate
+                raise
+        candidate = f"{stem} ({n}).{ext}"
+        n += 1
+
+def _delete_r2_quietly(client, keys) -> None:
+    for key in keys:
+        try:
+            client.delete_object(Bucket=R2_BUCKET, Key=key)
+        except Exception:
+            logger.exception("r2 cleanup failed for %s", key)
+
+@app.post("/admin/upload-book")
+def admin_upload_book(
+    title: str = Form(...),
+    author_publisher: str = Form(""),
+    publication_year: str = Form(""),
+    is_free: bool = Form(False),
+    files: list[UploadFile] = File(...),
+    authorization: Optional[str] = Header(default=None),
+):
+    # 1) Admin only, identity from the verified JWT (not the client).
+    if not _is_admin_email(_auth_email(authorization)):
+        raise HTTPException(status_code=403, detail="Μόνο για διαχειριστή.")
+    # 2) Validate everything before touching R2 or the DB.
+    title = title.strip()
+    author_publisher = author_publisher.strip()
+    if not title or len(title) > 300 or len(author_publisher) > 300:
+        raise HTTPException(status_code=400, detail="Μη έγκυρος τίτλος ή δημιουργός.")
+    year = None
+    if publication_year.strip():
+        try:
+            year = int(publication_year)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Μη έγκυρη χρονολογία.")
+        if year <= 0 or year > 2100:
+            raise HTTPException(status_code=400, detail="Μη έγκυρη χρονολογία.")
+    if not files or len(files) > MAX_UPLOAD_FILES:
+        raise HTTPException(status_code=400, detail="Επιλέξτε 1 έως 10 αρχεία PDF.")
+    keys = [_safe_pdf_key(f.filename or "") for f in files]
+    for f in files:
+        f.file.seek(0, 2)
+        size = f.file.tell()
+        f.file.seek(0)
+        if size == 0 or size > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=400, detail="Μη έγκυρο μέγεθος αρχείου PDF.")
+        if f.file.read(5) != b"%PDF-":
+            raise HTTPException(status_code=400, detail="Το αρχείο δεν είναι PDF.")
+        f.file.seek(0)
+    # 3) R2 must be configured; the token also needs Object Write.
+    try:
+        client = _r2()
+    except Exception:
+        logger.exception("r2 client init failed")
+        client = None
+    if client is None:
+        raise HTTPException(status_code=503, detail="Το R2 δεν είναι ρυθμισμένο.")
+    # 4) Upload first; on any failure remove this request's objects so no
+    #    orphan files or half-saved books are left behind.
+    uploaded, used = [], set()
+    try:
+        final_keys = []
+        for f, key in zip(files, keys):
+            final_key = _unique_r2_key(client, key, used)
+            client.upload_fileobj(
+                f.file, R2_BUCKET, final_key,
+                ExtraArgs={"ContentType": "application/pdf"},
+            )
+            uploaded.append(final_key)
+            final_keys.append(final_key)
+    except HTTPException:
+        _delete_r2_quietly(client, uploaded)
+        raise
+    except Exception:
+        logger.exception("r2 upload failed")
+        _delete_r2_quietly(client, uploaded)
+        raise HTTPException(status_code=502, detail="Αποτυχία ανεβάσματος στο R2.")
+    # 5) Only now save the book, pointing file_key at the R2 objects.
+    conn = None
+    try:
+        conn = _conn()
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO books (title, author_publisher, publication_year, is_free, file_key) "
+            "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+            (title, author_publisher, year, is_free, ", ".join(final_keys)),
+        )
+        book_id = cursor.fetchone()[0]
+        conn.commit()
+        cursor.close()
+    except Exception:
+        logger.exception("admin upload db insert failed")
+        if conn is not None:
+            conn.rollback()
+        _delete_r2_quietly(client, uploaded)
+        raise HTTPException(status_code=500, detail="Αποτυχία αποθήκευσης βιβλίου.")
+    finally:
+        if conn is not None:
+            conn.close()
+    return {"status": "success", "id": book_id, "files": final_keys}
 
 @app.get("/books", dependencies=[Depends(require_admin)])
 def get_all_books():
