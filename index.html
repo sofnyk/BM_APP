@@ -3,7 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ψηφιακό Αναλόγιο</title>
+    <title>Ψηφιακό Αναλόγιο | Βιβλιοθήκη Βυζαντινής Μουσικής</title>
+    <link rel="canonical" href="https://psifiobook.onrender.com/">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/favicon.ico">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ψηφιακό Αναλόγιο">
+    <meta property="og:title" content="Ψηφιακό Αναλόγιο | Βιβλιοθήκη Βυζαντινής Μουσικής">
+    <meta property="og:description" content="Δωρεάν ψηφιακή βιβλιοθήκη Βυζαντινής Μουσικής. Αναζητήστε και κατεβάστε Αναστασιματάρια, Δοξαστάρια, Ειρμολόγια και άλλα μουσικά κείμενα.">
+    <meta property="og:url" content="https://psifiobook.onrender.com/">
+    <meta property="og:image" content="https://psifiobook.onrender.com/og-image.svg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ψηφιακό Αναλόγιο | Βιβλιοθήκη Βυζαντινής Μουσικής">
+    <meta name="twitter:description" content="Δωρεάν ψηφιακή βιβλιοθήκη Βυζαντινής Μουσικής.">
+    <meta name="twitter:image" content="https://psifiobook.onrender.com/og-image.svg">
 
     <meta name="description" content="Δωρεάν ψηφιακή βιβλιοθήκη Βυζαντινής Μουσικής. Αναζητήστε και κατεβάστε Αναστασιματάρια, Δοξαστάρια, Ειρμολόγια και άλλα μουσικά κείμενα.">
     <meta name="keywords" content="βυζαντινή μουσική, ψηφιακό αναλόγιο, αναστασιματάριο, δοξαστάριο, παρτιτούρες, pdf βυζαντινής μουσικής">
@@ -15,6 +28,7 @@
     
     <style>
         :root { 
+            /* Φωτεινό Θέμα */
             /* Φωτεινό Θέμα */
             --primary: #2c3e50; 
             --accent: #27ae60; 
@@ -98,18 +112,12 @@
         @keyframes pop { 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
 
         .pdf-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
-        .pdf-btn-group { display: flex; flex: 1; min-width: 160px; gap: 6px; }
         .pdf-btn { background-color: var(--accent); color: white; text-decoration: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; font-size: 0.9em; flex: 1; text-align: center; transition: 0.2s; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 0 #1e8449; }
         .pdf-btn:hover { background-color: #2ecc71; transform: translateY(2px); box-shadow: 0 2px 0 #1e8449; }
-        .download-btn { background-color: #3498db; color: white; text-decoration: none; padding: 12px 14px; border-radius: 10px; font-weight: 700; font-size: 0.9em; display: flex; align-items: center; justify-content: center; transition: 0.2s; cursor: pointer; border: none; box-shadow: 0 4px 0 #2471a3; flex: 0 0 auto; }
-        .download-btn:hover { background-color: #2980b9; transform: translateY(2px); box-shadow: 0 2px 0 #2471a3; }
 
         .results-container.list-view { display: flex; flex-direction: column; gap: 15px; }
         .results-container.list-view .book-card { flex-direction: row; align-items: center; padding: 15px 30px; }
-        .results-container.list-view .pdf-buttons { margin-top: 0; margin-left: 20px; min-width: 220px; }
-
-        /* SEO ABOUT SECTION */
-        .seo-about { max-width: 900px; margin: 10px auto 30px auto; padding: 0 20px; text-align: center; color: #64748b; font-size: 0.92em; line-height: 1.6; }
+        .results-container.list-view .pdf-buttons { margin-top: 0; margin-left: 20px; min-width: 200px; }
 
         /* ======== ΠΡΟΦΙΛ / ΔΙΑΧΕΙΡΙΣΗ (GITHUB STYLE) ======== */
         .profile-container { display: flex; max-width: 1200px; margin: 40px auto; padding: 0 20px; gap: 40px; flex-wrap: wrap; width: 100%; box-sizing: border-box; }
@@ -126,7 +134,7 @@
         .ptab { padding: 12px 20px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; color: #64748b; transition: 0.2s; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
         .ptab:hover { color: var(--text-color); background: rgba(0,0,0,0.02); border-radius: 8px 8px 0 0; }
         .ptab.active { border-bottom-color: var(--accent); color: var(--text-color); }
-        .ptab.admin-tab.active { border-bottom-color: var(--admin-color); color: var(--text-color); }
+        .ptab.admin-tab.active { border-bottom-color: var(--admin-color); }
         .ptab-badge { background: var(--card-border); color: var(--text-color); padding: 2px 8px; border-radius: 20px; font-size: 0.85em; }
 
         .pcontent-section { display: none; animation: fadeIn 0.3s ease; }
@@ -137,24 +145,8 @@
         .stat-box h3 { margin: 0 0 10px 0; font-size: 2em; color: var(--accent); }
         .stat-box p { margin: 0; color: #64748b; font-weight: 600; }
 
-        /* ADMIN & SECURITY FORMS ΕΝΤΟΣ ΣΕΛΙΔΑΣ */
-        .admin-form-container { background: var(--white); border: 1px solid var(--card-border); border-radius: 12px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); max-width: 650px; }
-
-        /* ADMIN LISTS (BOOKS & ADMINS) */
-        .admin-search-input { width: 100%; padding: 12px 16px; border: 2px solid var(--card-border); border-radius: 10px; font-size: 1em; background: var(--white); color: var(--text-color); box-sizing: border-box; margin-bottom: 15px; outline: none; }
-        .admin-search-input:focus { border-color: var(--admin-color); }
-        .admin-list { display: flex; flex-direction: column; gap: 10px; }
-        .admin-row { background: var(--white); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .admin-row-info { flex: 1; min-width: 200px; }
-        .admin-row-title { font-weight: 700; color: var(--primary); font-size: 1.05em; }
-        .admin-row-meta { font-size: 0.88em; color: #64748b; margin-top: 3px; }
-        .admin-row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-        .pill-btn { padding: 7px 12px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.85em; cursor: pointer; transition: 0.2s; color: white; }
-        .pill-btn:hover { opacity: 0.9; transform: translateY(-1px); }
-        .pill-free { background-color: var(--accent); }
-        .pill-premium { background-color: var(--premium-gold); }
-        .pill-edit { background-color: #3498db; }
-        .pill-delete { background-color: var(--danger); }
+        /* ADMIN FORM ΕΝΤΟΣ ΣΕΛΙΔΑΣ */
+        .admin-form-container { background: var(--white); border: 1px solid var(--card-border); border-radius: 12px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); max-width: 600px; }
 
         /* ======== FOOTER ======== */
         .site-footer { background-color: #1a252f; color: #cbd5e1; text-align: center; padding: 25px 20px; font-size: 0.9em; box-shadow: 0 -4px 10px rgba(0,0,0,0.1); margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
@@ -186,9 +178,6 @@
         .pwd-rule.valid { color: var(--accent); }
         .pwd-rule.valid::before { content: '✅'; }
 
-        .forgot-link { display: inline-block; margin-top: 12px; font-size: 0.9em; color: #3498db; cursor: pointer; font-weight: 600; background: none; border: none; padding: 0; }
-        .forgot-link:hover { text-decoration: underline; }
-
         .submit-btn { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 1.05em; transition: 0.3s; margin-top: 10px; }
         .submit-btn:hover { background: #1a252f; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(44, 62, 80, 0.3); }
 
@@ -200,16 +189,7 @@
         /* PDF VIEWER MODAL */
         #pdf-modal .modal-content { width: 90%; height: 90%; padding: 50px 20px 20px 20px; display: flex; flex-direction: column; }
         #pdf-frame { flex: 1; border: none; border-radius: 10px; background: #ddd; width: 100%; }
-        .pdf-actions { margin-top: 10px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-
-        /* PDF LOADING OVERLAY */
-        #pdf-loading-overlay .modal-content { width: 340px; padding: 30px 25px; }
-        .pdf-spinner { border: 4px solid var(--card-border); border-top: 4px solid var(--accent); border-radius: 50%; width: 42px; height: 42px; animation: spin 0.9s linear infinite; margin: 0 auto 15px auto; }
-        .progress-track { width: 100%; height: 10px; background: var(--card-border); border-radius: 10px; overflow: hidden; margin: 15px 0 10px 0; }
-        .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s ease; }
-        #pdf-load-title { font-weight: 700; color: var(--primary); font-size: 1em; word-break: break-word; margin-bottom: 5px; }
-        #pdf-load-stats { font-size: 0.9em; color: #64748b; font-weight: 600; margin-bottom: 15px; }
-        .pdf-ready-actions { display: none; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .pdf-actions { margin-top: 10px; display: flex; justify-content: center; gap: 10px; }
 
         .loader { display: none; border: 4px solid var(--card-border); border-top: 4px solid var(--accent); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; margin: 10px auto; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -255,10 +235,6 @@
             </div>
 
             <div class="results-container" id="results"></div>
-
-            <section class="seo-about">
-                <p>Το <strong>Ψηφιακό Αναλόγιο</strong> είναι μια οργανωμένη ψηφιακή βιβλιοθήκη Βυζαντινής Μουσικής με κλασικά και νεότερα μουσικά βιβλία σε μορφή PDF — όπως Αναστασιματάρια, Δοξαστάρια, Ειρμολόγια, Τυπικό και λειτουργικά κείμενα — με άμεση αναζήτηση, ταξινόμηση και υποστήριξη σελιδοδεικτών (🔖) για εύκολη χρήση στο αναλόγιο.</p>
-            </section>
         </div>
 
         <div id="account-view">
@@ -276,12 +252,11 @@
                         <div class="ptab" onclick="switchProfileTab('favorites')" id="ptab-favorites">
                             ❤️ Αγαπημένα <span class="ptab-badge" id="fav-count">0</span>
                         </div>
-                        <div class="ptab" onclick="switchProfileTab('security')" id="ptab-security">🔒 Ασφάλεια</div>
                     </div>
 
                     <div id="pcontent-overview" class="pcontent-section active">
                         <h2>Καλώς ήρθατε στο Ψηφιακό Αναλόγιο</h2>
-                        <p style="color: #64748b;">Από αυτόν τον πίνακα ελέγχου μπορείτε να διαχειριστείτε την προσωπική σας βιβλιοθήκη και τα αγαπημένα σας, τα οποία συγχρονίζονται αυτόματα σε όλες τις συσκευές σας.</p>
+                        <p style="color: #64748b;">Από αυτόν τον πίνακα ελέγχου μπορείτε να διαχειριστείτε την προσωπική σας βιβλιοθήκη.</p>
                         
                         <div class="stats-grid">
                             <div class="stat-box">
@@ -298,30 +273,6 @@
                     <div id="pcontent-favorites" class="pcontent-section">
                         <div class="results-container" id="profile-fav-results" style="padding: 10px 0;"></div>
                     </div>
-
-                    <div id="pcontent-security" class="pcontent-section">
-                        <div class="admin-form-container">
-                            <h3 style="margin-top:0; color: var(--primary);">Αλλαγή Κωδικού Πρόσβασης</h3>
-                            <form onsubmit="event.preventDefault(); changePassword();">
-                                <div class="input-group admin-input">
-                                    <label for="new-pwd">Νέος Κωδικός</label>
-                                    <input type="password" id="new-pwd" name="new-password" autocomplete="new-password" placeholder="Εισάγετε νέο κωδικό" oninput="checkProfilePassword()">
-                                </div>
-                                <div class="input-group admin-input">
-                                    <label for="confirm-pwd">Επιβεβαίωση Νέου Κωδικού</label>
-                                    <input type="password" id="confirm-pwd" name="confirm-password" autocomplete="new-password" placeholder="Επαναλάβετε τον νέο κωδικό">
-                                </div>
-                                <div id="prof-pwd-constraints" class="pwd-rules" style="display:flex;">
-                                    <div id="prof-rule-len" class="pwd-rule">Τουλάχιστον 6 χαρακτήρες</div>
-                                    <div id="prof-rule-up" class="pwd-rule">Τουλάχιστον 1 κεφαλαίο (A-Z)</div>
-                                    <div id="prof-rule-num" class="pwd-rule">Τουλάχιστον 1 αριθμό</div>
-                                    <div id="prof-rule-eng" class="pwd-rule">Μόνο Αγγλικά</div>
-                                </div>
-                                <button type="submit" class="submit-btn" style="background: var(--accent);">Ενημέρωση Κωδικού</button>
-                            </form>
-                            <div id="pwd-change-msg" class="msg-box"></div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -337,26 +288,10 @@
                 
                 <div class="profile-main">
                     <div class="profile-tabs">
-                        <div class="ptab admin-tab active" onclick="switchAdminTab('books')" id="atab-books">
-                            📚 Διαχείριση Βιβλίων <span class="ptab-badge" id="admin-books-count">0</span>
-                        </div>
-                        <div class="ptab admin-tab" onclick="switchAdminTab('add')" id="atab-add">➕ Προσθήκη Βιβλίου</div>
-                        <div class="ptab admin-tab" onclick="switchAdminTab('admins')" id="atab-admins">
-                            👥 Διαχειριστές <span class="ptab-badge" id="admin-users-count">0</span>
-                        </div>
+                        <div class="ptab admin-tab active">➕ Προσθήκη Νέου Βιβλίου</div>
                     </div>
 
-                    <!-- ΚΑΡΤΕΛΑ 1: ΔΙΑΧΕΙΡΙΣΗ ΒΙΒΛΙΩΝ -->
-                    <div id="acontent-books" class="pcontent-section active">
-                        <input type="text" id="adminBookSearch" class="admin-search-input" placeholder="🔍 Αναζήτηση βιβλίου για επεξεργασία ή διαγραφή..." oninput="renderAdminBooks()">
-                        <div id="admin-books-msg" class="msg-box" style="margin-top:0; margin-bottom:15px;"></div>
-                        <div id="admin-books-list" class="admin-list">
-                            <p style="color:#64748b;">Φόρτωση βιβλίων...</p>
-                        </div>
-                    </div>
-
-                    <!-- ΚΑΡΤΕΛΑ 2: ΠΡΟΣΘΗΚΗ ΒΙΒΛΙΟΥ -->
-                    <div id="acontent-add" class="pcontent-section">
+                    <div class="pcontent-section active">
                         <div class="admin-form-container">
                             <div class="input-group admin-input">
                                 <label>Τίτλος Βιβλίου</label>
@@ -387,23 +322,6 @@
                             <div id="admin-msg" class="msg-box"></div>
                         </div>
                     </div>
-
-                    <!-- ΚΑΡΤΕΛΑ 3: ΔΙΑΧΕΙΡΙΣΤΕΣ -->
-                    <div id="acontent-admins" class="pcontent-section">
-                        <div class="admin-form-container" style="margin-bottom: 20px;">
-                            <h3 style="margin-top:0; color: var(--primary);">Προσθήκη Νέου Διαχειριστή</h3>
-                            <p style="color:#64748b; font-size:0.9em; margin-top:0;">Εισάγετε το email του χρήστη που θέλετε να αποκτήσει δικαιώματα διαχειριστή.</p>
-                            <form onsubmit="event.preventDefault(); addAdminUser();" style="display:flex; gap:10px; flex-wrap:wrap;">
-                                <input type="email" id="new-admin-email" placeholder="email@example.com" required style="flex:1; min-width:220px; padding:12px 14px; border:2px solid var(--card-border); border-radius:10px; background:var(--input-bg); color:var(--text-color); font-size:1em;">
-                                <button type="submit" class="pill-btn" style="background: var(--admin-color); padding:12px 20px; font-size:0.95em;">➕ Προσθήκη</button>
-                            </form>
-                            <div id="admin-users-msg" class="msg-box"></div>
-                        </div>
-
-                        <div id="admin-users-list" class="admin-list">
-                            <p style="color:#64748b;">Φόρτωση διαχειριστών...</p>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -417,93 +335,39 @@
         </div>
     </footer>
 
-    <!-- EDIT BOOK MODAL -->
-    <div id="edit-book-modal" class="modal-overlay">
-        <div class="modal-content" style="width: 440px; text-align:left;">
-            <button type="button" class="close-modal" onclick="closeEditBookModal()">&times;</button>
-            <div class="modal-header" style="text-align:center;">✏️ Επεξεργασία Βιβλίου</div>
-            <form onsubmit="event.preventDefault(); saveBookEdits();">
-                <input type="hidden" id="edit-book-id">
-                <div class="input-group admin-input">
-                    <label for="edit-book-title">Τίτλος Βιβλίου</label>
-                    <input type="text" id="edit-book-title" required>
-                </div>
-                <div class="input-group admin-input">
-                    <label for="edit-book-author">Δημιουργός / Εκδότης</label>
-                    <input type="text" id="edit-book-author">
-                </div>
-                <div class="input-group admin-input">
-                    <label for="edit-book-year">Χρονολογία</label>
-                    <input type="text" id="edit-book-year" placeholder="π.χ. 1905">
-                </div>
-                <div class="input-group admin-input">
-                    <label for="edit-book-free">Πρόσβαση</label>
-                    <select id="edit-book-free">
-                        <option value="true">Δωρεάν (Όλοι)</option>
-                        <option value="false">Premium (Μόνο Συνδεδεμένοι)</option>
-                    </select>
-                </div>
-                <button type="submit" class="submit-btn" style="background: var(--accent);">💾 Αποθήκευση Αλλαγών</button>
-            </form>
-            <div id="edit-book-msg" class="msg-box"></div>
-        </div>
-    </div>
-
     <div id="pdf-modal" class="modal-overlay">
         <div class="modal-content">
             <button class="close-modal" onclick="closePdf()">&times;</button>
             <iframe id="pdf-frame" src=""></iframe>
             <div class="pdf-actions">
                 <a id="pdf-external-link" href="#" target="_blank" class="view-btn" style="text-decoration:none;">Άνοιγμα σε νέα καρτέλα</a>
-                <a id="pdf-download-link" href="#" download="" class="view-btn" style="text-decoration:none; background: #3498db; color: white; border-color: #3498db;">⬇️ Λήψη PDF</a>
-            </div>
-        </div>
-    </div>
-
-    <div id="pdf-loading-overlay" class="modal-overlay">
-        <div class="modal-content">
-            <div id="pdf-load-spinner" class="pdf-spinner"></div>
-            <div id="pdf-load-title">Φόρτωση βιβλίου...</div>
-            <div class="progress-track">
-                <div id="pdf-progress-bar" class="progress-fill"></div>
-            </div>
-            <div id="pdf-load-stats">Σύνδεση με τον διακομιστή...</div>
-            <button id="pdf-cancel-btn" onclick="cancelPdfLoad()" class="submit-btn" style="background: var(--danger); margin-top: 0;">Ακύρωση</button>
-            <div id="pdf-ready-actions" class="pdf-ready-actions">
-                <a id="pdf-open-ready-btn" href="#" target="_blank" onclick="document.getElementById('pdf-loading-overlay').style.display='none'" class="pdf-btn" style="text-decoration:none; padding: 14px;">📖 Άνοιγμα PDF</a>
-                <a id="pdf-download-ready-btn" href="#" download="" class="download-btn" style="padding: 14px;">⬇️ Αποθήκευση (Λήψη)</a>
-                <button onclick="document.getElementById('pdf-loading-overlay').style.display='none'" class="view-btn">Κλείσιμο</button>
             </div>
         </div>
     </div>
 
     <div id="auth-modal" class="modal-overlay">
         <div class="modal-content">
-            <button type="button" class="close-modal" onclick="hideLogin()">&times;</button>
-            <div id="auth-modal-header" class="modal-header">Πρόσβαση</div>
-            <div id="auth-tabs-bar" class="auth-tabs">
+            <button class="close-modal" onclick="hideLogin()">&times;</button>
+            <div class="modal-header">Πρόσβαση</div>
+            <div class="auth-tabs">
                 <div id="tab-login" class="auth-tab active" onclick="setAuthMode('login')">Σύνδεση</div>
                 <div id="tab-register" class="auth-tab" onclick="setAuthMode('register')">Εγγραφή</div>
             </div>
-            <form id="auth-form" onsubmit="event.preventDefault(); handleAuth();">
-                <div class="input-group">
-                    <span class="input-icon">📧</span>
-                    <input type="email" id="a-email" name="email" autocomplete="username" placeholder="Το Email σας" required>
-                </div>
-                <div id="a-password-group" class="input-group">
-                    <span class="input-icon">🔒</span>
-                    <input type="password" id="a-password" name="password" autocomplete="current-password" placeholder="Ο Κωδικός σας" oninput="checkPassword()">
-                </div>
-                <div id="pwd-constraints" class="pwd-rules">
-                    <div id="rule-len" class="pwd-rule">Τουλάχιστον 6 χαρακτήρες</div>
-                    <div id="rule-up" class="pwd-rule">Τουλάχιστον 1 κεφαλαίο (A-Z)</div>
-                    <div id="rule-num" class="pwd-rule">Τουλάχιστον 1 αριθμό</div>
-                    <div id="rule-eng" class="pwd-rule">Μόνο Αγγλικά</div>
-                </div>
-                <button id="auth-submit" type="submit" class="submit-btn">Σύνδεση</button>
-            </form>
-            <button type="button" id="forgot-pwd-btn" class="forgot-link" onclick="setAuthMode('reset')">Ξέχασα τον κωδικό μου</button>
-            <button type="button" id="back-to-login-btn" class="forgot-link" style="display:none;" onclick="setAuthMode('login')">← Επιστροφή στη Σύνδεση</button>
+            <div class="input-group">
+                <span class="input-icon">📧</span>
+                <input type="email" id="a-email" placeholder="Το Email σας" onkeypress="if(event.key === 'Enter') handleAuth()">
+            </div>
+            <div class="input-group">
+                <span class="input-icon">🔒</span>
+                <input type="password" id="a-password" placeholder="Ο Κωδικός σας" oninput="checkPassword()" onkeypress="if(event.key === 'Enter') handleAuth()">
+            </div>
+            <div id="pwd-constraints" class="pwd-rules">
+                <div id="rule-len" class="pwd-rule">Τουλάχιστον 6 χαρακτήρες</div>
+                <div id="rule-up" class="pwd-rule">Τουλάχιστον 1 κεφαλαίο (A-Z)</div>
+                <div id="rule-num" class="pwd-rule">Τουλάχιστον 1 αριθμό</div>
+                <div id="rule-eng" class="pwd-rule">Μόνο Αγγλικά</div>
+            </div>
+            <button id="auth-submit" onclick="handleAuth()" class="submit-btn">Σύνδεση</button>
             <div id="a-msg" class="msg-box"></div>
         </div>
     </div>
@@ -518,28 +382,16 @@
         let isLoggedIn = false;
         let isAdmin = false; 
         let userEmail = "";
-        let userId = null;
-        let accessToken = null;
         let currentMode = 'login';
         let allBooks = []; 
-        let adminBooks = [];
-        let adminUsers = [];
+        let filteredBooks = []; 
         let userFavorites = []; 
         
         let currentView = 'main'; 
         let showingFavorites = false; 
 
-        let currentPdfAbortController = null;
-        let currentBlobUrl = null;
-
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
+        // Η ΑΛΛΑΓΗ ΤΟΥ EMAIL ΕΓΙΝΕ ΕΔΩ:
+        const ADMIN_EMAIL = "sofoklisnyk@gmail.com"; 
 
         // ======== DARK MODE ========
         function toggleTheme() {
@@ -560,24 +412,18 @@
 
         window.normalizeText = (text) => text ? text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() : '';
 
-        // ======== ΑΓΑΠΗΜΕΝΑ (ΣΥΓΧΡΟΝΙΣΜΕΝΑ ΜΕ SUPABASE) ========
-        async function loadFavorites() {
-            if (!isLoggedIn || !userId) return;
-            try {
-                const { data, error } = await window.supabaseClient
-                    .from('favorites')
-                    .select('book_key')
-                    .eq('user_id', userId);
+        // ======== ΑΓΑΠΗΜΕΝΑ ========
+        function loadFavorites() {
+            if (!isLoggedIn) return;
+            const saved = localStorage.getItem('favs_' + userEmail);
+            userFavorites = saved ? JSON.parse(saved) : [];
+            updateFavoriteBadges();
+        }
 
-                if (error) {
-                    console.error("Σφάλμα φόρτωσης αγαπημένων:", error);
-                    return;
-                }
-                userFavorites = (data || []).map(row => row.book_key);
-                updateFavoriteBadges();
-            } catch (e) {
-                console.error(e);
-            }
+        function saveFavorites() {
+            if (!isLoggedIn) return;
+            localStorage.setItem('favs_' + userEmail, JSON.stringify(userFavorites));
+            updateFavoriteBadges();
         }
 
         function updateFavoriteBadges() {
@@ -586,40 +432,15 @@
             document.getElementById('stat-total-favs').innerText = count;
         }
 
-        window.toggleFav = async (uniqueKey) => {
-            if (!isLoggedIn || !userId) {
-                alert("Πρέπει να συνδεθείτε για να αποθηκεύσετε αγαπημένα!");
-                return;
-            }
-
-            const alreadyFav = userFavorites.includes(uniqueKey);
-
-            if (alreadyFav) {
-                const { error } = await window.supabaseClient
-                    .from('favorites')
-                    .delete()
-                    .eq('user_id', userId)
-                    .eq('book_key', uniqueKey);
-
-                if (error) {
-                    alert("Σφάλμα κατά την αφαίρεση από τα αγαπημένα.");
-                    return;
-                }
+        window.toggleFav = (uniqueKey) => {
+            if (!isLoggedIn) { alert("Πρέπει να συνδεθείτε για να αποθηκεύσετε αγαπημένα!"); return; }
+            if (userFavorites.includes(uniqueKey)) {
                 userFavorites = userFavorites.filter(k => k !== uniqueKey);
             } else {
-                const { error } = await window.supabaseClient
-                    .from('favorites')
-                    .insert([{ user_id: userId, book_key: uniqueKey }]);
-
-                if (error) {
-                    alert("Σφάλμα κατά την αποθήκευση στα αγαπημένα.");
-                    return;
-                }
                 userFavorites.push(uniqueKey);
             }
-
-            updateFavoriteBadges();
-
+            saveFavorites();
+            
             if (currentView === 'account' && showingFavorites) {
                 renderProfileFavorites();
             } else {
@@ -639,21 +460,20 @@
 
             if (viewName === 'main') {
                 showingFavorites = false;
-                loadBooks();
+                searchBooks();
             } else if (viewName === 'account') {
                 document.getElementById('prof-email').innerText = userEmail;
                 document.getElementById('stat-total-books').innerText = allBooks.length;
                 switchProfileTab('overview');
             } else if (viewName === 'admin') {
                 document.getElementById('admin-prof-email').innerText = userEmail;
-                switchAdminTab('books');
             }
 
             updateHeaderButtons();
         };
 
         window.switchProfileTab = (tabName) => {
-            document.querySelectorAll('#account-view .ptab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.ptab:not(.admin-tab)').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('#account-view .pcontent-section').forEach(c => c.classList.remove('active'));
             
             document.getElementById('ptab-' + tabName).classList.add('active');
@@ -667,65 +487,20 @@
             }
         };
 
-        window.switchAdminTab = (tabName) => {
-            document.querySelectorAll('#admin-view .ptab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('#admin-view .pcontent-section').forEach(c => c.classList.remove('active'));
-
-            document.getElementById('atab-' + tabName).classList.add('active');
-            document.getElementById('acontent-' + tabName).classList.add('active');
-
-            if (tabName === 'books') {
-                loadAdminBooks();
-            } else if (tabName === 'admins') {
-                loadAdminUsers();
-            }
-        };
-
-        // ======== SETUP AUTH & ADMIN CHECK (ΑΠΟ ΤΟΝ SERVER) ========
+        // ======== SETUP AUTH ========
         async function setupAuth() {
             const { data: { session } } = await window.supabaseClient.auth.getSession();
             isLoggedIn = !!session;
             
             if (isLoggedIn) {
                 userEmail = session.user.email;
-                userId = session.user.id;
-                accessToken = session.access_token;
-
-                try {
-                    const res = await fetch(`${window.location.origin}/admin/me`, {
-                        headers: { 'Authorization': `Bearer ${accessToken}` }
-                    });
-                    const adminData = await res.json();
-                    isAdmin = !!adminData.is_admin;
-                } catch (e) {
-                    isAdmin = false;
-                }
-
-                await loadFavorites();
-            } else {
-                userEmail = "";
-                userId = null;
-                accessToken = null;
-                isAdmin = false;
-                userFavorites = [];
+                if (userEmail === ADMIN_EMAIL) isAdmin = true;
+                loadFavorites();
             }
 
             document.getElementById('premium-chips').style.display = isLoggedIn ? 'flex' : 'none';
             updateHeaderButtons();
         }
-
-        window.supabaseClient.auth.onAuthStateChange(async (event, session) => {
-            if (event === 'PASSWORD_RECOVERY' && session) {
-                isLoggedIn = true;
-                userEmail = session.user.email;
-                userId = session.user.id;
-                accessToken = session.access_token;
-                updateHeaderButtons();
-                switchView('account');
-                switchProfileTab('security');
-                showMsg('pwd-change-msg', 'Επιλέξτε τον νέο σας κωδικό πρόσβασης παρακάτω.', 'info');
-            }
-        });
 
         function updateHeaderButtons() {
             const existing = document.querySelector('.auth-buttons-wrapper');
@@ -757,14 +532,11 @@
             document.body.appendChild(authDiv);
         }
 
-        // ======== FETCH & RENDER BOOKS (ΜΕ ΕΠΑΛΗΘΕΥΣΗ TOKEN) ========
+        // ======== FETCH & RENDER BOOKS ========
         async function loadBooks() {
+            const container = document.getElementById('results');
             try {
-                const headers = {};
-                if (accessToken) {
-                    headers['Authorization'] = `Bearer ${accessToken}`;
-                }
-                const response = await fetch(`${window.location.origin}/search?q=`, { headers });
+                const response = await fetch(`${window.location.origin}/search?q=&free_only=${!isLoggedIn}`);
                 const data = await response.json();
                 allBooks = data.data || [];
                 searchBooks(); 
@@ -782,41 +554,36 @@
                 let originalFileName = decodeURIComponent(url.split('/').pop());
                 let fileName = originalFileName;
                 
+                // Αφαίρεση του timestamp του Supabase αν υπάρχει στην αρχή
                 if (/^\d+_/.test(fileName)) {
                     fileName = fileName.substring(fileName.indexOf('_') + 1);
                 }
 
+                // Ελέγχουμε αν υπάρχει ο όρος 'bkm' στο αρχείο (αδιαφορώντας για κεφαλαία/μικρά)
                 const hasBkm = /bkm/i.test(fileName);
                 const bkmIcon = hasBkm ? ' 🔖' : '';
 
+                // Καθαρίζουμε το όνομα για να φαίνεται όμορφο (βγάζουμε το .pdf, το bkm και τις κάτω παύλες)
                 let cleanName = fileName.replace(/\.pdf$/i, '')
                                         .replace(/_?bkm_?/i, '')
                                         .replace(/_/g, ' ')
                                         .trim();
 
+                // Αν το βιβλίο έχει πάνω από 1 αρχείο δείχνουμε το όνομα, αλλιώς "Άνοιγμα"
                 let label = book.pdf_urls.length > 1 ? `📖 ${cleanName}${bkmIcon}` : `📖 Άνοιγμα${bkmIcon}`;
+                
+                // Προσθέτουμε τίτλο-επεξήγηση στο tooltip αν έχει σελιδοδείκτες
                 let tooltip = hasBkm ? `${fileName} (Με Σελιδοδείκτες)` : fileName;
 
-                const safeUrl = url.replace(/'/g, "\\'");
-                const safeDownloadName = originalFileName.replace(/"/g, '&quot;');
-                const downloadUrl = url.startsWith('/pdf/')
-                    ? `${url}?download=1`
-                    : `${url}${url.includes('?') ? '&' : '?'}download=`;
-
-                return `
-                    <div class="pdf-btn-group">
-                        <button onclick="openPdf('${safeUrl}')" class="pdf-btn" title="${tooltip}">${label}</button>
-                        <a href="${downloadUrl}" download="${safeDownloadName}" class="download-btn" title="Λήψη: ${fileName}">⬇️</a>
-                    </div>
-                `;
+                return `<button onclick="openPdf('${url}')" class="pdf-btn" title="${tooltip}">${label}</button>`;
             }).join('');
 
             return `
                 <div class="book-card">
                     ${favBtnHtml}
                     <div>
-                        <div class="book-title">${escapeHtml(book.title)}</div>
-                        <div class="book-meta"><div>👤 ${escapeHtml(book.author_publisher || 'Άγνωστος')}</div><div>📅 Έτος: ${escapeHtml(book.publication_year || 'Χ.Χ.')}</div></div>
+                        <div class="book-title">${book.title}</div>
+                        <div class="book-meta"><div>👤 ${book.author_publisher || 'Άγνωστος'}</div><div>📅 Έτος: ${book.publication_year || 'Χ.Χ.'}</div></div>
                     </div>
                     <div class="pdf-buttons">${buttons}</div>
                 </div>
@@ -848,6 +615,7 @@
             container.innerHTML = filtered.map(b => createBookHTML(b)).join('');
         };
 
+        // Για να διατηρήσει το functionality του παλιού dropdown
         window.renderBooks = () => {
             searchBooks();
         };
@@ -880,386 +648,10 @@
             localStorage.setItem('bm_view_pref', v);
         };
 
-        // ======== ADMIN: ΔΙΑΧΕΙΡΙΣΗ ΒΙΒΛΙΩΝ (ΕΠΕΞΕΡΓΑΣΙΑ, TOGGLE, ΔΙΑΓΡΑΦΗ) ========
-        async function loadAdminBooks() {
-            const listEl = document.getElementById('admin-books-list');
-            listEl.innerHTML = '<p style="color:#64748b;">Φόρτωση βιβλίων...</p>';
-            try {
-                const res = await fetch(`${window.location.origin}/admin/books`, {
-                    headers: { 'Authorization': `Bearer ${accessToken}` }
-                });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    adminBooks = data.data || [];
-                    document.getElementById('admin-books-count').innerText = adminBooks.length;
-                    renderAdminBooks();
-                } else {
-                    listEl.innerHTML = `<p style="color:var(--danger);">Σφάλμα: ${escapeHtml(data.message || data.detail)}</p>`;
-                }
-            } catch (e) {
-                listEl.innerHTML = '<p style="color:var(--danger);">Αποτυχία φόρτωσης βιβλίων.</p>';
-            }
-        }
+        // ======== PDF, SEARCH, MODALS ========
+        window.openPdf = (url) => { document.getElementById('pdf-frame').src = url; document.getElementById('pdf-external-link').href = url; document.getElementById('pdf-modal').style.display = 'flex'; };
+        window.closePdf = () => { document.getElementById('pdf-modal').style.display = 'none'; document.getElementById('pdf-frame').src = ""; };
 
-        window.renderAdminBooks = () => {
-            const q = window.normalizeText(document.getElementById('adminBookSearch').value);
-            const listEl = document.getElementById('admin-books-list');
-            const filtered = adminBooks.filter(b =>
-                window.normalizeText(b.title).includes(q) ||
-                window.normalizeText(b.author_publisher).includes(q)
-            );
-
-            if (filtered.length === 0) {
-                listEl.innerHTML = '<p style="color:#64748b; text-align:center; padding:20px;">Δεν βρέθηκαν βιβλία.</p>';
-                return;
-            }
-
-            listEl.innerHTML = filtered.map(book => {
-                const isFree = !!book.is_free;
-                const statusClass = isFree ? 'pill-free' : 'pill-premium';
-                const statusLabel = isFree ? '🟢 Δωρεάν' : '⭐ Premium';
-                const noFileNote = !book.file_key ? ' • <span style="color:var(--danger);">Χωρίς PDF</span>' : '';
-
-                return `
-                    <div class="admin-row">
-                        <div class="admin-row-info">
-                            <div class="admin-row-title">${escapeHtml(book.title)}</div>
-                            <div class="admin-row-meta">
-                                👤 ${escapeHtml(book.author_publisher || 'Άγνωστος')} • 📅 ${escapeHtml(book.publication_year || 'Χ.Χ.')}${noFileNote}
-                            </div>
-                        </div>
-                        <div class="admin-row-actions">
-                            <button class="pill-btn ${statusClass}" onclick="toggleBookFree(${book.id})" title="Αλλαγή μεταξύ Δωρεάν και Premium">${statusLabel}</button>
-                            <button class="pill-btn pill-edit" onclick="openEditBookModal(${book.id})">✏️ Επεξεργασία</button>
-                            <button class="pill-btn pill-delete" onclick="deleteBook(${book.id})">🗑️ Διαγραφή</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        };
-
-        window.toggleBookFree = async (bookId) => {
-            const book = adminBooks.find(b => b.id === bookId);
-            if (!book) return;
-            const nextFree = !book.is_free;
-
-            try {
-                const res = await fetch(`${window.location.origin}/admin/books/${bookId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${accessToken}`
-                    },
-                    body: JSON.stringify({
-                        title: book.title,
-                        author_publisher: book.author_publisher || '',
-                        publication_year: book.publication_year ? String(book.publication_year) : '',
-                        is_free: nextFree
-                    })
-                });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    book.is_free = nextFree;
-                    renderAdminBooks();
-                } else {
-                    showMsg('admin-books-msg', 'Σφάλμα: ' + (data.message || data.detail), 'error');
-                }
-            } catch (e) {
-                showMsg('admin-books-msg', 'Σφάλμα επικοινωνίας με τον server.', 'error');
-            }
-        };
-
-        window.openEditBookModal = (bookId) => {
-            const book = adminBooks.find(b => b.id === bookId);
-            if (!book) return;
-            document.getElementById('edit-book-id').value = book.id;
-            document.getElementById('edit-book-title').value = book.title || '';
-            document.getElementById('edit-book-author').value = book.author_publisher || '';
-            document.getElementById('edit-book-year').value = book.publication_year || '';
-            document.getElementById('edit-book-free').value = book.is_free ? 'true' : 'false';
-            document.getElementById('edit-book-msg').style.display = 'none';
-            document.getElementById('edit-book-modal').style.display = 'flex';
-        };
-
-        window.closeEditBookModal = () => {
-            document.getElementById('edit-book-modal').style.display = 'none';
-        };
-
-        window.saveBookEdits = async () => {
-            const bookId = parseInt(document.getElementById('edit-book-id').value, 10);
-            const title = document.getElementById('edit-book-title').value.trim();
-            const author = document.getElementById('edit-book-author').value.trim();
-            const year = document.getElementById('edit-book-year').value.trim();
-            const isFree = document.getElementById('edit-book-free').value === 'true';
-
-            if (!title) {
-                showMsg('edit-book-msg', 'Ο τίτλος είναι υποχρεωτικός.', 'error');
-                return;
-            }
-
-            showMsg('edit-book-msg', 'Αποθήκευση...', 'info');
-            try {
-                const res = await fetch(`${window.location.origin}/admin/books/${bookId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${accessToken}`
-                    },
-                    body: JSON.stringify({
-                        title,
-                        author_publisher: author,
-                        publication_year: year,
-                        is_free: isFree
-                    })
-                });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    closeEditBookModal();
-                    showMsg('admin-books-msg', 'Το βιβλίο ενημερώθηκε επιτυχώς!', 'success');
-                    await loadAdminBooks();
-                } else {
-                    showMsg('edit-book-msg', 'Σφάλμα: ' + (data.message || data.detail), 'error');
-                }
-            } catch (e) {
-                showMsg('edit-book-msg', 'Αποτυχία επικοινωνίας με τον server.', 'error');
-            }
-        };
-
-        window.deleteBook = async (bookId) => {
-            const book = adminBooks.find(b => b.id === bookId);
-            if (!book) return;
-            if (!confirm(`Σίγουρα θέλετε να διαγράψετε το βιβλίο «${book.title}» από τη βάση;`)) return;
-
-            try {
-                const res = await fetch(`${window.location.origin}/admin/books/${bookId}`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${accessToken}` }
-                });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    showMsg('admin-books-msg', 'Το βιβλίο διαγράφηκε.', 'success');
-                    await loadAdminBooks();
-                } else {
-                    showMsg('admin-books-msg', 'Σφάλμα: ' + (data.message || data.detail), 'error');
-                }
-            } catch (e) {
-                showMsg('admin-books-msg', 'Σφάλμα επικοινωνίας με τον server.', 'error');
-            }
-        };
-
-        // ======== ADMIN: ΔΙΑΧΕΙΡΙΣΗ ΔΙΑΧΕΙΡΙΣΤΩΝ ========
-        async function loadAdminUsers() {
-            const listEl = document.getElementById('admin-users-list');
-            listEl.innerHTML = '<p style="color:#64748b;">Φόρτωση διαχειριστών...</p>';
-            try {
-                const res = await fetch(`${window.location.origin}/admin/admins`, {
-                    headers: { 'Authorization': `Bearer ${accessToken}` }
-                });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    adminUsers = data.data || [];
-                    document.getElementById('admin-users-count').innerText = adminUsers.length;
-                    renderAdminUsers();
-                } else {
-                    listEl.innerHTML = `<p style="color:var(--danger);">Σφάλμα: ${escapeHtml(data.message || data.detail)}</p>`;
-                }
-            } catch (e) {
-                listEl.innerHTML = '<p style="color:var(--danger);">Αποτυχία φόρτωσης διαχειριστών.</p>';
-            }
-        }
-
-        function renderAdminUsers() {
-            const listEl = document.getElementById('admin-users-list');
-            if (adminUsers.length === 0) {
-                listEl.innerHTML = '<p style="color:#64748b;">Δεν υπάρχουν διαχειριστές.</p>';
-                return;
-            }
-
-            listEl.innerHTML = adminUsers.map(adm => {
-                const isSelf = adm.email.toLowerCase() === userEmail.toLowerCase();
-                const dateStr = adm.created_at ? new Date(adm.created_at).toLocaleDateString('el-GR') : '';
-                const actionHtml = isSelf
-                    ? `<span style="font-size:0.85em; color:#64748b; font-weight:600;">(Εσείς)</span>`
-                    : `<button class="pill-btn pill-delete" onclick="removeAdminUser(${adm.id}, '${escapeHtml(adm.email)}')">🗑️ Αφαίρεση</button>`;
-
-                return `
-                    <div class="admin-row">
-                        <div class="admin-row-info">
-                            <div class="admin-row-title">⚙️ ${escapeHtml(adm.email)}</div>
-                            <div class="admin-row-meta">Προστέθηκε: ${dateStr}</div>
-                        </div>
-                        <div class="admin-row-actions">${actionHtml}</div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        window.addAdminUser = async () => {
-            const input = document.getElementById('new-admin-email');
-            const email = input.value.trim();
-            if (!email) return;
-
-            showMsg('admin-users-msg', 'Προσθήκη διαχειριστή...', 'info');
-            try {
-                const res = await fetch(`${window.location.origin}/admin/admins`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${accessToken}`
-                    },
-                    body: JSON.stringify({ email })
-                });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    input.value = '';
-                    showMsg('admin-users-msg', data.message, 'success');
-                    await loadAdminUsers();
-                } else {
-                    showMsg('admin-users-msg', 'Σφάλμα: ' + (data.message || data.detail), 'error');
-                }
-            } catch (e) {
-                showMsg('admin-users-msg', 'Αποτυχία επικοινωνίας με τον server.', 'error');
-            }
-        };
-
-        window.removeAdminUser = async (adminId, email) => {
-            if (!confirm(`Να αφαιρεθούν τα δικαιώματα διαχειριστή από το ${email};`)) return;
-
-            try {
-                const res = await fetch(`${window.location.origin}/admin/admins/${adminId}`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${accessToken}` }
-                });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    showMsg('admin-users-msg', data.message, 'success');
-                    await loadAdminUsers();
-                } else {
-                    showMsg('admin-users-msg', 'Σφάλμα: ' + (data.message || data.detail), 'error');
-                }
-            } catch (e) {
-                showMsg('admin-users-msg', 'Αποτυχία επικοινωνίας με τον server.', 'error');
-            }
-        };
-
-        // ======== PDF LOADING & VIEWER ========
-        window.cancelPdfLoad = () => {
-            if (currentPdfAbortController) {
-                currentPdfAbortController.abort();
-                currentPdfAbortController = null;
-            }
-            document.getElementById('pdf-loading-overlay').style.display = 'none';
-        };
-
-        window.openPdf = async (url) => {
-            const overlay = document.getElementById('pdf-loading-overlay');
-            const titleEl = document.getElementById('pdf-load-title');
-            const barEl = document.getElementById('pdf-progress-bar');
-            const statsEl = document.getElementById('pdf-load-stats');
-            const spinnerEl = document.getElementById('pdf-load-spinner');
-            const readyActions = document.getElementById('pdf-ready-actions');
-            const openReadyBtn = document.getElementById('pdf-open-ready-btn');
-            const downloadReadyBtn = document.getElementById('pdf-download-ready-btn');
-            const downloadModalBtn = document.getElementById('pdf-download-link');
-            const cancelBtn = document.getElementById('pdf-cancel-btn');
-
-            const rawFileName = decodeURIComponent(url.split('/').pop());
-            const displayName = rawFileName
-                .replace(/\.pdf$/i, '')
-                .replace(/_/g, ' ');
-            titleEl.innerText = displayName;
-
-            barEl.style.width = '0%';
-            statsEl.innerText = 'Σύνδεση με τον διακομιστή...';
-            spinnerEl.style.display = 'block';
-            readyActions.style.display = 'none';
-            cancelBtn.style.display = 'inline-block';
-            overlay.style.display = 'flex';
-
-            if (currentBlobUrl) {
-                URL.revokeObjectURL(currentBlobUrl);
-                currentBlobUrl = null;
-            }
-
-            currentPdfAbortController = new AbortController();
-
-            try {
-                const response = await fetch(url, { signal: currentPdfAbortController.signal });
-                if (!response.ok) throw new Error(`Σφάλμα (${response.status})`);
-
-                const contentLength = response.headers.get('content-length');
-                const total = contentLength ? parseInt(contentLength, 10) : 0;
-                let loaded = 0;
-
-                const reader = response.body.getReader();
-                const chunks = [];
-
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-
-                    chunks.push(value);
-                    loaded += value.length;
-
-                    const loadedMB = (loaded / (1024 * 1024)).toFixed(1);
-                    if (total > 0) {
-                        const percent = Math.min(100, Math.round((loaded / total) * 100));
-                        const totalMB = (total / (1024 * 1024)).toFixed(1);
-                        barEl.style.width = percent + '%';
-                        statsEl.innerText = `${percent}% (${loadedMB} / ${totalMB} MB)`;
-                    } else {
-                        barEl.style.width = '100%';
-                        statsEl.innerText = `Λήψη: ${loadedMB} MB...`;
-                    }
-                }
-
-                const blob = new Blob(chunks, { type: 'application/pdf' });
-                currentBlobUrl = URL.createObjectURL(blob);
-                currentPdfAbortController = null;
-
-                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-                if (isMobile) {
-                    spinnerEl.style.display = 'none';
-                    cancelBtn.style.display = 'none';
-                    barEl.style.width = '100%';
-                    statsEl.innerText = 'Το βιβλίο είναι έτοιμο!';
-                    openReadyBtn.href = currentBlobUrl;
-                    downloadReadyBtn.href = currentBlobUrl;
-                    downloadReadyBtn.setAttribute('download', rawFileName);
-                    readyActions.style.display = 'flex';
-
-                    const opened = window.open(currentBlobUrl, '_blank');
-                    if (opened) {
-                        overlay.style.display = 'none';
-                    }
-                } else {
-                    overlay.style.display = 'none';
-                    document.getElementById('pdf-frame').src = currentBlobUrl;
-                    document.getElementById('pdf-external-link').href = currentBlobUrl;
-                    downloadModalBtn.href = currentBlobUrl;
-                    downloadModalBtn.setAttribute('download', rawFileName);
-                    document.getElementById('pdf-modal').style.display = 'flex';
-                }
-            } catch (err) {
-                if (err.name === 'AbortError') return;
-                console.error(err);
-                spinnerEl.style.display = 'none';
-                cancelBtn.style.display = 'none';
-                statsEl.innerText = 'Δοκιμάστε απευθείας άνοιγμα ή λήψη:';
-                openReadyBtn.href = url;
-                downloadReadyBtn.href = url.startsWith('/pdf/') ? `${url}?download=1` : url;
-                downloadReadyBtn.setAttribute('download', rawFileName);
-                readyActions.style.display = 'flex';
-            }
-        };
-
-        window.closePdf = () => {
-            document.getElementById('pdf-modal').style.display = 'none';
-            document.getElementById('pdf-frame').src = "";
-        };
-
-        // ======== SEARCH & AUTH MODALS ========
         window.handleSearchInput = () => { const val = document.getElementById('searchInput').value; document.getElementById('clearSearchBtn').style.display = val.length > 0 ? 'block' : 'none'; searchBooks(); };
         window.clearSearch = () => { document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').style.display = 'none'; searchBooks(); };
         window.quickSearch = (term) => { document.getElementById('searchInput').value = term; handleSearchInput(); };
@@ -1267,137 +659,40 @@
         window.showLogin = () => { document.getElementById('auth-modal').style.display = 'flex'; document.getElementById('a-email').value = ''; document.getElementById('a-password').value = ''; document.getElementById('a-msg').style.display = 'none'; setAuthMode('login'); };
         window.hideLogin = () => { document.getElementById('auth-modal').style.display = 'none'; };
 
-        function validatePasswordRules(val, prefix) {
-            const lenObj = document.getElementById(`${prefix}rule-len`);
-            const upObj = document.getElementById(`${prefix}rule-up`);
-            const numObj = document.getElementById(`${prefix}rule-num`);
-            const engObj = document.getElementById(`${prefix}rule-eng`);
-
-            const okLen = val.length >= 6;
-            const okUp = /[A-Z]/.test(val);
-            const okNum = /[0-9]/.test(val);
-            const okEng = val.length > 0 && /^[\x21-\x7E]+$/.test(val);
-
-            okLen ? lenObj.classList.add('valid') : lenObj.classList.remove('valid');
-            okUp ? upObj.classList.add('valid') : upObj.classList.remove('valid');
-            okNum ? numObj.classList.add('valid') : numObj.classList.remove('valid');
-            okEng ? engObj.classList.add('valid') : engObj.classList.remove('valid');
-
-            return okLen && okUp && okNum && okEng;
-        }
-
         window.checkPassword = () => {
             if (currentMode !== 'register') return; 
-            validatePasswordRules(document.getElementById('a-password').value, '');
-        };
+            const val = document.getElementById('a-password').value;
+            const lenObj = document.getElementById('rule-len'); const upObj = document.getElementById('rule-up'); const numObj = document.getElementById('rule-num'); const engObj = document.getElementById('rule-eng');
 
-        window.checkProfilePassword = () => {
-            validatePasswordRules(document.getElementById('new-pwd').value, 'prof-');
+            val.length >= 6 ? lenObj.classList.add('valid') : lenObj.classList.remove('valid');
+            /[A-Z]/.test(val) ? upObj.classList.add('valid') : upObj.classList.remove('valid');
+            /[0-9]/.test(val) ? numObj.classList.add('valid') : numObj.classList.remove('valid');
+            if (val.length > 0 && /^[\x21-\x7E]+$/.test(val)) { engObj.classList.add('valid'); } else { engObj.classList.remove('valid'); }
         };
 
         window.setAuthMode = (mode) => {
-            currentMode = mode;
-            const passInput = document.getElementById('a-password');
-            passInput.value = '';
-            passInput.setAttribute('autocomplete', mode === 'register' ? 'new-password' : 'current-password');
-            document.getElementById('a-msg').style.display = 'none';
-
-            const isReset = mode === 'reset';
-            document.getElementById('auth-tabs-bar').style.display = isReset ? 'none' : 'flex';
-            document.getElementById('a-password-group').style.display = isReset ? 'none' : 'block';
-            document.getElementById('pwd-constraints').style.display = mode === 'register' ? 'flex' : 'none';
-            document.getElementById('forgot-pwd-btn').style.display = mode === 'login' ? 'inline-block' : 'none';
-            document.getElementById('back-to-login-btn').style.display = isReset ? 'inline-block' : 'none';
-
-            if (isReset) {
-                document.getElementById('auth-modal-header').innerText = 'Επαναφορά Κωδικού';
-                document.getElementById('auth-submit').innerText = 'Αποστολή Email Επαναφοράς';
-            } else {
-                document.getElementById('auth-modal-header').innerText = 'Πρόσβαση';
-                document.getElementById('tab-login').classList.toggle('active', mode === 'login');
-                document.getElementById('tab-register').classList.toggle('active', mode === 'register');
-                document.getElementById('auth-submit').innerText = mode === 'login' ? 'Σύνδεση' : 'Ολοκλήρωση Εγγραφής';
-            }
+            currentMode = mode; document.getElementById('a-email').value = ''; document.getElementById('a-password').value = '';
+            document.getElementById('tab-login').classList.toggle('active', mode === 'login'); document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+            document.getElementById('auth-submit').innerText = mode === 'login' ? 'Σύνδεση' : 'Ολοκλήρωση Εγγραφής';
+            document.getElementById('pwd-constraints').style.display = mode === 'register' ? 'flex' : 'none'; document.getElementById('a-msg').style.display = 'none';
         };
 
         function showMsg(id, text, type) { const msgEl = document.getElementById(id); msgEl.style.display = 'block'; msgEl.className = 'msg-box'; msgEl.classList.add(`msg-${type}`); msgEl.innerText = text; }
 
         window.handleAuth = async () => {
-            const email = document.getElementById('a-email').value.trim();
-            const password = document.getElementById('a-password').value;
-
-            if (currentMode === 'reset') {
-                if (!email) { showMsg('a-msg', "Παρακαλώ συμπληρώστε το email σας.", "error"); return; }
-                showMsg('a-msg', "Αποστολή email επαναφοράς...", "info");
-                const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
-                    redirectTo: window.location.origin
-                });
-                if (error) {
-                    showMsg('a-msg', "Σφάλμα: " + error.message, "error");
-                } else {
-                    showMsg('a-msg', "Στάλθηκε email επαναφοράς! Ελέγξτε τα εισερχόμενα (και τα spam) σας.", "success");
-                }
-                return;
-            }
-
+            const email = document.getElementById('a-email').value; const password = document.getElementById('a-password').value;
             if (!email || !password) { showMsg('a-msg', "Παρακαλώ συμπληρώστε email και κωδικό.", "error"); return; }
             showMsg('a-msg', "Επεξεργασία...", "info");
             
             if (currentMode === 'login') {
                 const { error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
-                if (error) {
-                    showMsg('a-msg', "Λάθος email ή κωδικός (ή δεν έχετε επιβεβαιώσει ακόμα το email σας).", "error");
-                    const passInput = document.getElementById('a-password');
-                    passInput.value = '';
-                    passInput.focus();
-                } else {
-                    location.reload();
-                }
+                if (error) { showMsg('a-msg', "Λάθος email ή κωδικός!", "error"); const passInput = document.getElementById('a-password'); passInput.value = ''; passInput.focus();
+                } else { location.reload(); }
             } else {
-                if (!validatePasswordRules(password, '')) {
-                    showMsg('a-msg', "Ο κωδικός δεν πληροί τις προϋποθέσεις.", "error");
-                    return;
-                }
-                const { data, error } = await window.supabaseClient.auth.signUp({
-                    email,
-                    password,
-                    options: { emailRedirectTo: window.location.origin }
-                });
-                if (error) {
-                    showMsg('a-msg', error.message, "error");
-                } else if (data && data.session) {
-                    showMsg('a-msg', "Επιτυχία! Συνδέεστε...", "success");
-                    setTimeout(() => location.reload(), 1000);
-                } else {
-                    showMsg('a-msg', "Η εγγραφή ολοκληρώθηκε! Ελέγξτε το email σας (και τα spam) για να επιβεβαιώσετε τον λογαριασμό σας πριν συνδεθείτε.", "success");
-                }
-            }
-        };
-
-        // ======== ΑΛΛΑΓΗ ΚΩΔΙΚΟΥ ΑΠΟ ΤΟ ΠΡΟΦΙΛ ========
-        window.changePassword = async () => {
-            const newPwd = document.getElementById('new-pwd').value;
-            const confirmPwd = document.getElementById('confirm-pwd').value;
-
-            if (!validatePasswordRules(newPwd, 'prof-')) {
-                showMsg('pwd-change-msg', "Ο νέος κωδικός δεν πληροί τις προϋποθέσεις.", "error");
-                return;
-            }
-            if (newPwd !== confirmPwd) {
-                showMsg('pwd-change-msg', "Οι δύο κωδικοί δεν ταιριάζουν.", "error");
-                return;
-            }
-
-            showMsg('pwd-change-msg', "Ενημέρωση κωδικού...", "info");
-            const { error } = await window.supabaseClient.auth.updateUser({ password: newPwd });
-
-            if (error) {
-                showMsg('pwd-change-msg', "Σφάλμα: " + error.message, "error");
-            } else {
-                showMsg('pwd-change-msg', "Ο κωδικός σας ενημερώθηκε με επιτυχία!", "success");
-                document.getElementById('new-pwd').value = '';
-                document.getElementById('confirm-pwd').value = '';
-                validatePasswordRules('', 'prof-');
+                const isEnglishAndNoSpaces = /^[\x21-\x7E]+$/.test(password);
+                if (password.length < 6 || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !isEnglishAndNoSpaces) { showMsg('a-msg', "Ο κωδικός δεν πληροί τις προϋποθέσεις.", "error"); return; }
+                const { error } = await window.supabaseClient.auth.signUp({ email, password });
+                if (error) { showMsg('a-msg', error.message, "error"); } else { showMsg('a-msg', "Επιτυχία! Συνδέεστε...", "success"); setTimeout(() => location.reload(), 1000); }
             }
         };
 
@@ -1428,6 +723,7 @@
 
                 document.getElementById('admin-loader').style.display = 'none'; showMsg('admin-msg', "Το βιβλίο προστέθηκε με επιτυχία!", "success");
                 
+                // Καθαρισμός πεδίων
                 document.getElementById('add-title').value = '';
                 document.getElementById('add-author').value = '';
                 document.getElementById('add-year').value = '';
