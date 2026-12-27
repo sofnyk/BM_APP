@@ -24,18 +24,20 @@ app.add_middleware(
 )
 
 # Secrets come from environment variables only (Render -> Environment).
-DB_URL = os.environ.get("DB_URL", "")
-ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+# Strip whitespace: values pasted into Render can carry a trailing space or
+# newline, which silently breaks DB/R2 auth ("PDF not available").
+DB_URL = os.environ.get("DB_URL", "").strip()
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "").strip()
 # Dedicated secret preferred; ADMIN_TOKEN (already set on Render) is the fallback
 # so premium links keep working until PDF_TOKEN_SECRET is added.
-PDF_TOKEN_SECRET = os.environ.get("PDF_TOKEN_SECRET", "") or ADMIN_TOKEN
+PDF_TOKEN_SECRET = os.environ.get("PDF_TOKEN_SECRET", "").strip() or ADMIN_TOKEN
 PDF_TOKEN_TTL = int(os.environ.get("PDF_TOKEN_TTL_SECONDS", "3600"))
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://kfaodzjcdtmwwxwyzasq.supabase.co")
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://kfaodzjcdtmwwxwyzasq.supabase.co").strip().rstrip("/")
 # Admin identity is verified server-side from the Supabase JWT (never trusted
 # from the client). Extra admins can live in the public.admins table.
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "sofoklisnyk@gmail.com").strip().lower()
 # Public anon key (same as in index.html); only used to verify user JWTs.
-SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtmYW9kempjZHRtd3d4d3l6YXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczNTUyOTQsImV4cCI6MjA5MjkzMTI5NH0.YhmIdxKx51KgCiYRaSlSlgVhoM8EAM3qdKBHlBnx1s8")
+SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtmYW9kempjZHRtd3d4d3l6YXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczNTUyOTQsImV4cCI6MjA5MjkzMTI5NH0.YhmIdxKx51KgCiYRaSlSlgVhoM8EAM3qdKBHlBnx1s8").strip()
 
 def _conn():
     if not DB_URL:
@@ -52,10 +54,10 @@ SUPABASE_STORAGE_URL = "https://pub-fba8694ecb8b4b62b4b01308c630548c.r2.dev"
 # Private R2 (preferred): set all four in Render -> Environment, then the
 # bucket public access can be disabled. While any is missing we fall back
 # to the public r2.dev URL so nothing breaks during the transition.
-R2_ACCOUNT_ID = os.environ.get("R2_ACCOUNT_ID", "")
-R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID", "")
-R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY", "")
-R2_BUCKET = os.environ.get("R2_BUCKET", "")
+R2_ACCOUNT_ID = os.environ.get("R2_ACCOUNT_ID", "").strip()
+R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID", "").strip()
+R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY", "").strip()
+R2_BUCKET = os.environ.get("R2_BUCKET", "").strip()
 _r2_client = None
 def _r2():
     global _r2_client
@@ -228,6 +230,11 @@ def serve_pdf(filename: str, request: Request, exp: int = 0, sig: str = "", down
     if exp < int(time.time()) or not sig or not secrets.compare_digest(sig, _pdf_signature(filename, exp)):
         raise HTTPException(status_code=403, detail="Invalid or expired link")
     range_header = request.headers.get("range")
+    # Only forward a single well-formed byte range to R2. Anything else
+    # (multi-range, malformed) is ignored and the full PDF is served,
+    # instead of R2 answering InvalidRange -> "PDF not available".
+    if range_header and not re.fullmatch(r"bytes=(\d+-\d*|-\d+)", range_header.strip()):
+        range_header = None
     upstream = None; status = 200; length = None; content_range = None
     client = None
     try:
@@ -242,13 +249,27 @@ def serve_pdf(filename: str, request: Request, exp: int = 0, sig: str = "", down
         try:
             obj = client.get_object(**kwargs)
         except Exception as e:
-            code = getattr(e, "response", {}).get("Error", {}).get("Code", "")
-            if code in ("NoSuchKey", "404"):
+            resp = getattr(e, "response", {}) or {}
+            code = str(resp.get("Error", {}).get("Code", ""))
+            http_status = resp.get("ResponseMetadata", {}).get("HTTPStatusCode")
+            if code in ("InvalidRange", "416") and range_header:
+                # Viewer asked past EOF (stale length): retry once without
+                # Range and serve the whole PDF rather than failing.
+                logger.warning("r2 InvalidRange for %s (%s); retrying full object", filename, range_header)
+                try:
+                    obj = client.get_object(Bucket=R2_BUCKET, Key=filename)
+                except Exception:
+                    logger.exception("r2 get_object retry failed")
+                    raise HTTPException(status_code=502, detail="PDF not available")
+            elif code in ("NoSuchKey", "404"):
+                logger.warning("r2 NoSuchKey: bucket=%s key=%s", R2_BUCKET, filename)
                 raise HTTPException(status_code=404, detail="PDF not available")
-            if code in ("InvalidObjectState", "416"):
-                raise HTTPException(status_code=416, detail="PDF not available")
-            logger.exception("r2 get_object failed")
-            raise HTTPException(status_code=502, detail="PDF not available")
+            else:
+                # e.g. AccessDenied / SignatureDoesNotMatch / InvalidAccessKeyId:
+                # log the code (never the keys) so Render logs name the cause.
+                logger.exception("r2 get_object failed code=%s http=%s bucket=%s key=%s",
+                                 code, http_status, R2_BUCKET, filename)
+                raise HTTPException(status_code=502, detail="PDF not available")
         upstream = obj["Body"]
         status = obj.get("ResponseMetadata", {}).get("HTTPStatusCode", 200)
         length = obj.get("ContentLength")
@@ -263,7 +284,16 @@ def serve_pdf(filename: str, request: Request, exp: int = 0, sig: str = "", down
         try:
             upstream = urllib.request.urlopen(req, timeout=30)
         except urllib.error.HTTPError as e:
-            raise HTTPException(status_code=e.code if e.code in (404, 416) else 502, detail="PDF not available")
+            if e.code == 416 and range_header:
+                # Same InvalidRange guard as the private-R2 path.
+                req = urllib.request.Request(upstream_url, headers={"User-Agent": "psifiobook-proxy"})
+                try:
+                    upstream = urllib.request.urlopen(req, timeout=30)
+                except Exception:
+                    logger.exception("pdf upstream retry failed")
+                    raise HTTPException(status_code=502, detail="PDF not available")
+            else:
+                raise HTTPException(status_code=e.code if e.code == 404 else 502, detail="PDF not available")
         except Exception:
             logger.exception("pdf upstream failed")
             raise HTTPException(status_code=502, detail="PDF not available")
