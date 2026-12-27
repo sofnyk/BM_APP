@@ -46,6 +46,30 @@ def require_admin(x_admin_token: Optional[str] = Header(default=None)):
     if not x_admin_token or not secrets.compare_digest(x_admin_token, ADMIN_TOKEN):
         raise HTTPException(status_code=401, detail="Unauthorized")
 SUPABASE_STORAGE_URL = "https://pub-fba8694ecb8b4b62b4b01308c630548c.r2.dev"
+# Private R2 (preferred): set all four in Render -> Environment, then the
+# bucket public access can be disabled. While any is missing we fall back
+# to the public r2.dev URL so nothing breaks during the transition.
+R2_ACCOUNT_ID = os.environ.get("R2_ACCOUNT_ID", "")
+R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID", "")
+R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY", "")
+R2_BUCKET = os.environ.get("R2_BUCKET", "")
+_r2_client = None
+def _r2():
+    global _r2_client
+    if not (R2_ACCOUNT_ID and R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY and R2_BUCKET):
+        return None
+    if _r2_client is None:
+        import boto3
+        from botocore.config import Config
+        _r2_client = boto3.client(
+            "s3",
+            endpoint_url=f"https://{R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
+            aws_access_key_id=R2_ACCESS_KEY_ID,
+            aws_secret_access_key=R2_SECRET_ACCESS_KEY,
+            region_name="auto",
+            config=Config(signature_version="s3v4", retries={"max_attempts": 2}),
+        )
+    return _r2_client
 
 def _is_logged_in(authorization: Optional[str]) -> bool:
     """Server-side check: verify the Supabase JWT. Fail closed (anonymous)."""
@@ -172,19 +196,49 @@ def serve_pdf(filename: str, request: Request, exp: int = 0, sig: str = "", down
         raise HTTPException(status_code=404, detail="Not found")
     if exp < int(time.time()) or not sig or not secrets.compare_digest(sig, _pdf_signature(filename, exp)):
         raise HTTPException(status_code=403, detail="Invalid or expired link")
-    upstream_url = f"{SUPABASE_STORAGE_URL}/{urllib.parse.quote(filename)}"
-    headers = {"User-Agent": "psifiobook-proxy"}
     range_header = request.headers.get("range")
-    if range_header:
-        headers["Range"] = range_header
-    req = urllib.request.Request(upstream_url, headers=headers)
+    upstream = None; status = 200; length = None; content_range = None
+    client = None
     try:
-        upstream = urllib.request.urlopen(req, timeout=30)
-    except urllib.error.HTTPError as e:
-        raise HTTPException(status_code=e.code if e.code in (404, 416) else 502, detail="PDF not available")
+        client = _r2()
     except Exception:
-        logger.exception("pdf upstream failed")
-        raise HTTPException(status_code=502, detail="PDF not available")
+        logger.exception("r2 client init failed; falling back to public URL")
+    if client is not None:
+        # Private bucket via S3 API; no public URL involved.
+        kwargs = {"Bucket": R2_BUCKET, "Key": filename}
+        if range_header:
+            kwargs["Range"] = range_header
+        try:
+            obj = client.get_object(**kwargs)
+        except Exception as e:
+            code = getattr(e, "response", {}).get("Error", {}).get("Code", "")
+            if code in ("NoSuchKey", "404"):
+                raise HTTPException(status_code=404, detail="PDF not available")
+            if code in ("InvalidObjectState", "416"):
+                raise HTTPException(status_code=416, detail="PDF not available")
+            logger.exception("r2 get_object failed")
+            raise HTTPException(status_code=502, detail="PDF not available")
+        upstream = obj["Body"]
+        status = obj.get("ResponseMetadata", {}).get("HTTPStatusCode", 200)
+        length = obj.get("ContentLength")
+        content_range = obj.get("ContentRange")
+    else:
+        # Fallback while R2_* env keys are not set yet: public r2.dev URL.
+        upstream_url = f"{SUPABASE_STORAGE_URL}/{urllib.parse.quote(filename)}"
+        headers = {"User-Agent": "psifiobook-proxy"}
+        if range_header:
+            headers["Range"] = range_header
+        req = urllib.request.Request(upstream_url, headers=headers)
+        try:
+            upstream = urllib.request.urlopen(req, timeout=30)
+        except urllib.error.HTTPError as e:
+            raise HTTPException(status_code=e.code if e.code in (404, 416) else 502, detail="PDF not available")
+        except Exception:
+            logger.exception("pdf upstream failed")
+            raise HTTPException(status_code=502, detail="PDF not available")
+        status = upstream.status
+        length = upstream.headers.get("Content-Length")
+        content_range = upstream.headers.get("Content-Range")
     disposition = "attachment" if download else "inline"
     resp_headers = {
         "Content-Disposition": f"{disposition}; filename*=UTF-8''{urllib.parse.quote(filename)}",
@@ -192,9 +246,10 @@ def serve_pdf(filename: str, request: Request, exp: int = 0, sig: str = "", down
         "X-Content-Type-Options": "nosniff",
         "Accept-Ranges": "bytes",
     }
-    for h in ("Content-Length", "Content-Range"):
-        if upstream.headers.get(h):
-            resp_headers[h] = upstream.headers[h]
+    if length is not None:
+        resp_headers["Content-Length"] = str(length)
+    if content_range:
+        resp_headers["Content-Range"] = content_range
     def stream():
         try:
             while True:
@@ -204,7 +259,7 @@ def serve_pdf(filename: str, request: Request, exp: int = 0, sig: str = "", down
                 yield chunk
         finally:
             upstream.close()
-    return StreamingResponse(stream(), status_code=upstream.status,
+    return StreamingResponse(stream(), status_code=status,
                              media_type="application/pdf", headers=resp_headers)
 
 @app.get("/books", dependencies=[Depends(require_admin)])
