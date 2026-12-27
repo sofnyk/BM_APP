@@ -432,10 +432,21 @@
             document.getElementById('stat-total-favs').innerText = count;
         }
 
+        // Stable key = file name (signed URLs expire; old favourites stored full URLs)
+        window.favKeyOf = (book) => {
+            const url = book.pdf_urls && book.pdf_urls.length > 0 ? book.pdf_urls[0] : '';
+            return url ? decodeURIComponent(url.split('?')[0].split('/').pop()) : book.title;
+        };
+        window.normalizeFavKey = (k) => {
+            try { return decodeURIComponent(String(k).split('?')[0].split('/').pop()); }
+            catch (e) { return String(k); }
+        };
+        window.isFavBook = (book) => userFavorites.some(k => window.normalizeFavKey(k) === window.favKeyOf(book));
+
         window.toggleFav = (uniqueKey) => {
             if (!isLoggedIn) { alert("Πρέπει να συνδεθείτε για να αποθηκεύσετε αγαπημένα!"); return; }
-            if (userFavorites.includes(uniqueKey)) {
-                userFavorites = userFavorites.filter(k => k !== uniqueKey);
+            if (userFavorites.some(k => window.normalizeFavKey(k) === uniqueKey)) {
+                userFavorites = userFavorites.filter(k => window.normalizeFavKey(k) !== uniqueKey);
             } else {
                 userFavorites.push(uniqueKey);
             }
@@ -536,7 +547,9 @@
         async function loadBooks() {
             const container = document.getElementById('results');
             try {
-                const response = await fetch(`${window.location.origin}/search?q=&free_only=${!isLoggedIn}`);
+                const { data: { session } } = await window.supabaseClient.auth.getSession();
+                const headers = session ? { 'Authorization': `Bearer ${session.access_token}` } : {};
+                const response = await fetch(`${window.location.origin}/search?q=`, { headers });
                 const data = await response.json();
                 allBooks = data.data || [];
                 searchBooks(); 
@@ -546,12 +559,12 @@
         }
 
         function createBookHTML(book) {
-            const uniqueKey = book.pdf_urls && book.pdf_urls.length > 0 ? book.pdf_urls[0] : book.title;
-            const isFav = userFavorites.includes(uniqueKey);
+            const uniqueKey = window.favKeyOf(book);
+            const isFav = window.isFavBook(book);
             const favBtnHtml = isLoggedIn ? `<button class="fav-icon ${isFav ? 'is-fav' : ''}" onclick="toggleFav('${uniqueKey.replace(/'/g, "\\'")}')" title="Προσθήκη στα Αγαπημένα">${isFav ? '❤️' : '🤍'}</button>` : '';
 
             const buttons = book.pdf_urls.map(url => {
-                let originalFileName = decodeURIComponent(url.split('/').pop());
+                let originalFileName = decodeURIComponent(url.split('?')[0].split('/').pop());
                 let fileName = originalFileName;
                 
                 // Αφαίρεση του timestamp του Supabase αν υπάρχει στην αρχή
@@ -575,7 +588,8 @@
                 // Προσθέτουμε τίτλο-επεξήγηση στο tooltip αν έχει σελιδοδείκτες
                 let tooltip = hasBkm ? `${fileName} (Με Σελιδοδείκτες)` : fileName;
 
-                return `<button onclick="openPdf('${url}')" class="pdf-btn" title="${tooltip}">${label}</button>`;
+                const safeUrl = url.replace(/&/g, '&amp;').replace(/'/g, '%27');
+                return `<button onclick="openPdf('${safeUrl}')" class="pdf-btn" title="${tooltip}">${label}</button>`;
             }).join('');
 
             return `
@@ -623,10 +637,7 @@
         window.renderProfileFavorites = () => {
             const container = document.getElementById('profile-fav-results');
             
-            const favBooks = allBooks.filter(book => {
-                const uniqueKey = book.pdf_urls && book.pdf_urls.length > 0 ? book.pdf_urls[0] : book.title;
-                return userFavorites.includes(uniqueKey);
-            });
+            const favBooks = allBooks.filter(book => window.isFavBook(book));
 
             container.innerHTML = '';
             if (favBooks.length === 0) { 

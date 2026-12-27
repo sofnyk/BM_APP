@@ -1,12 +1,14 @@
-from fastapi import FastAPI, Depends, Header, HTTPException
+from fastapi import FastAPI, Depends, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse, HTMLResponse, Response, JSONResponse
-import html, json, logging, secrets
+from fastapi.responses import FileResponse, PlainTextResponse, HTMLResponse, Response, JSONResponse, StreamingResponse
+import hashlib, hmac, html, json, logging, secrets, time
 from typing import Optional
 from pydantic import BaseModel
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import urllib.parse
+import urllib.request
+import urllib.error
 import os
 
 logging.basicConfig(level=logging.INFO)
@@ -24,6 +26,13 @@ app.add_middleware(
 # Secrets come from environment variables only (Render -> Environment).
 DB_URL = os.environ.get("DB_URL", "")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+# Dedicated secret preferred; ADMIN_TOKEN (already set on Render) is the fallback
+# so premium links keep working until PDF_TOKEN_SECRET is added.
+PDF_TOKEN_SECRET = os.environ.get("PDF_TOKEN_SECRET", "") or ADMIN_TOKEN
+PDF_TOKEN_TTL = int(os.environ.get("PDF_TOKEN_TTL_SECONDS", "3600"))
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://kfaodzjcdtmwwxwyzasq.supabase.co")
+# Public anon key (same as in index.html); only used to verify user JWTs.
+SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtmYW9kempjZHRtd3d4d3l6YXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczNTUyOTQsImV4cCI6MjA5MjkzMTI5NH0.YhmIdxKx51KgCiYRaSlSlgVhoM8EAM3qdKBHlBnx1s8")
 
 def _conn():
     if not DB_URL:
@@ -37,6 +46,42 @@ def require_admin(x_admin_token: Optional[str] = Header(default=None)):
     if not x_admin_token or not secrets.compare_digest(x_admin_token, ADMIN_TOKEN):
         raise HTTPException(status_code=401, detail="Unauthorized")
 SUPABASE_STORAGE_URL = "https://pub-fba8694ecb8b4b62b4b01308c630548c.r2.dev"
+
+def _is_logged_in(authorization: Optional[str]) -> bool:
+    """Server-side check: verify the Supabase JWT. Fail closed (anonymous)."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return False
+    token = authorization[7:].strip()
+    if not token:
+        return False
+    req = urllib.request.Request(
+        f"{SUPABASE_URL}/auth/v1/user",
+        headers={"apikey": SUPABASE_ANON_KEY, "Authorization": f"Bearer {token}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+def _pdf_signature(filename: str, exp: int) -> str:
+    return hmac.new(
+        PDF_TOKEN_SECRET.encode(), f"{filename}\n{exp}".encode(), hashlib.sha256
+    ).hexdigest()
+
+def _signed_pdf_url(filename: str) -> str:
+    exp = int(time.time()) + PDF_TOKEN_TTL
+    sig = _pdf_signature(filename, exp)
+    return f"/pdf/{urllib.parse.quote(filename)}?exp={exp}&sig={sig}"
+
+def _filename_from_file_key(entry: str) -> str:
+    entry = entry.strip()
+    if entry.startswith("http"):
+        # Legacy full URL: keep only the file name, serve via our proxy.
+        return urllib.parse.unquote(urllib.parse.urlparse(entry).path.rsplit("/", 1)[-1])
+    return entry
+
+
 
 
 class LinkRequest(BaseModel):
@@ -86,49 +131,81 @@ def book_page(book_id:int):
         return HTMLResponse("<h1>Εσωτερικό σφάλμα</h1>", status_code=500)
 
 @app.get("/search")
-def search_books(q: str = "", free_only: bool = False):
+def search_books(q: str = "", free_only: bool = False, authorization: Optional[str] = Header(default=None)):
+    # free_only from the client is IGNORED: access is decided server-side
+    # from the verified Supabase JWT. Anonymous => free books only.
     try:
+        logged_in = _is_logged_in(authorization)
         conn = _conn()
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        
-        # Το βασικό μας ερώτημα
         query = """
-            SELECT * FROM books 
+            SELECT id, title, author_publisher, publication_year, is_free, file_key
+            FROM books
             WHERE (title ILIKE %s OR author_publisher ILIKE %s)
             AND file_key IS NOT NULL
         """
-        
-        # Αν κάποιος δεν είναι συνδεδεμένος, του δείχνουμε ΜΟΝΟ τα δωρεάν
-        if free_only:
+        if not logged_in:
             query += " AND is_free = TRUE"
-            
-        # Βάζουμε την ταξινόμηση στο τέλος
         query += " ORDER BY title ASC;"
-        
         search_val = f"%{q}%"
         cursor.execute(query, (search_val, search_val))
         books = cursor.fetchall()
-        
         for book in books:
-            files = book['file_key'].split(', ')
-            clean_urls = []
-            for f in files:
-                f = f.strip()
-                # Αν το όνομα του αρχείου είναι ήδη ολόκληρο link (Supabase), το κρατάμε ως έχει
-                if f.startswith('http'):
-                    clean_urls.append(f)
-                else:
-                    # Αλλιώς, φτιάχνουμε το νέο σωστό link του Supabase
-                    clean_urls.append(f"{SUPABASE_STORAGE_URL}/{urllib.parse.quote(f)}")
-                    
-            book['pdf_urls'] = clean_urls
-            
+            files = [_filename_from_file_key(f) for f in book.pop('file_key').split(', ')]
+            # Only signed, expiring proxy URLs leave the server:
+            # no direct R2 links, no raw file_key.
+            book['pdf_urls'] = [_signed_pdf_url(f) for f in files if f]
         cursor.close()
         conn.close()
         return {"status": "success", "data": books}
     except Exception:
         logger.exception("request failed")
         return JSONResponse(status_code=500, content={"status": "error", "message": "Εσωτερικό σφάλμα διακομιστή."})
+
+@app.get("/pdf/{filename}")
+def serve_pdf(filename: str, request: Request, exp: int = 0, sig: str = "", download: int = 0):
+    # Premium (and free) PDFs are only served with a valid, unexpired
+    # HMAC token issued by /search after the access check above.
+    if not PDF_TOKEN_SECRET:
+        raise HTTPException(status_code=503, detail="PDF access is not configured")
+    if "/" in filename or "\\" in filename or filename in ("", ".", ".."):
+        raise HTTPException(status_code=404, detail="Not found")
+    if exp < int(time.time()) or not sig or not secrets.compare_digest(sig, _pdf_signature(filename, exp)):
+        raise HTTPException(status_code=403, detail="Invalid or expired link")
+    upstream_url = f"{SUPABASE_STORAGE_URL}/{urllib.parse.quote(filename)}"
+    headers = {"User-Agent": "psifiobook-proxy"}
+    range_header = request.headers.get("range")
+    if range_header:
+        headers["Range"] = range_header
+    req = urllib.request.Request(upstream_url, headers=headers)
+    try:
+        upstream = urllib.request.urlopen(req, timeout=30)
+    except urllib.error.HTTPError as e:
+        raise HTTPException(status_code=e.code if e.code in (404, 416) else 502, detail="PDF not available")
+    except Exception:
+        logger.exception("pdf upstream failed")
+        raise HTTPException(status_code=502, detail="PDF not available")
+    disposition = "attachment" if download else "inline"
+    resp_headers = {
+        "Content-Disposition": f"{disposition}; filename*=UTF-8''{urllib.parse.quote(filename)}",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Accept-Ranges": "bytes",
+    }
+    for h in ("Content-Length", "Content-Range"):
+        if upstream.headers.get(h):
+            resp_headers[h] = upstream.headers[h]
+    def stream():
+        try:
+            while True:
+                chunk = upstream.read(65536)
+                if not chunk:
+                    break
+                yield chunk
+        finally:
+            upstream.close()
+    return StreamingResponse(stream(), status_code=upstream.status,
+                             media_type="application/pdf", headers=resp_headers)
 
 @app.get("/books", dependencies=[Depends(require_admin)])
 def get_all_books():
